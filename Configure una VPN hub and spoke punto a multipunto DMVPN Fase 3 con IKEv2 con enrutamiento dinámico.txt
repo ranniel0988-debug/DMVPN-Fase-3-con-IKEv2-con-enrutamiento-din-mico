@@ -1,0 +1,235 @@
+4. Scripts de Configuración de los Dispositivos
+4.1 Router Central (HUB_R1)
+hostname HUB_R1
+!
+crypto ikev2 proposal PROP_IKEv2
+ encryption aes-cbc-256
+ integrity sha1
+ group 5
+!
+crypto ikev2 policy POL_IKEv2
+ proposal PROP_IKEv2
+!
+crypto ikev2 keyring KEYRING_DMVPN
+ peer TODOS_LOS_SPOKES
+  address 0.0.0.0 0.0.0.0
+  pre-shared-key VPN_Secreta123
+!
+crypto ikev2 profile PERFIL_IKEv2
+ match identity remote address 0.0.0.0
+ identity local address 10.8.89.250
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KEYRING_DMVPN
+!
+crypto ipsec transform-set TS_DMVPN esp-aes 256 esp-sha-hmac
+ mode transport
+!
+crypto ipsec profile PERFIL_DMVPN
+ set transform-set TS_DMVPN
+ set ikev2-profile PERFIL_IKEv2
+!
+interface Tunnel0
+ ip address 172.16.0.1 255.255.255.0
+ no ip redirects
+ ip nhrp network-id 1
+ ip nhrp redirect
+ ip ospf network point-to-multipoint
+ tunnel source GigabitEthernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile PERFIL_DMVPN
+!
+interface GigabitEthernet0/0
+ description Conexion_al_ISP
+ ip address 10.8.89.250 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+!
+interface GigabitEthernet0/1.10
+ description Gateway_VLAN_10
+ encapsulation dot1Q 10
+ ip address 10.8.89.1 255.255.255.224
+!
+interface GigabitEthernet0/1.20
+ description Gateway_VLAN_20
+ encapsulation dot1Q 20
+ ip address 10.8.89.33 255.255.255.224
+!
+interface GigabitEthernet0/1
+ no shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 10.8.89.0 0.0.0.63 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.8.89.249
+(Extraído de la configuración de HUB_R1)
+
+4.2 Router Sucursal 1 (SPOKE1_R2)
+hostname SPOKE1_R2
+!
+crypto ikev2 proposal PROP_IKEv2
+ encryption aes-cbc-256
+ integrity sha1
+ group 5
+!
+crypto ikev2 policy POL_IKEv2
+ proposal PROP_IKEv2
+!
+crypto ikev2 keyring KEYRING_DMVPN
+ peer HUB
+  address 10.8.89.250
+  pre-shared-key VPN_Secreta123
+!
+crypto ikev2 profile PERFIL_IKEv2
+ match identity remote address 10.8.89.250 255.255.255.255
+ identity local address 10.8.89.254
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KEYRING_DMVPN
+!
+crypto ipsec transform-set TS_DMVPN esp-aes 256 esp-sha-hmac
+ mode transport
+!
+crypto ipsec profile PERFIL_DMVPN
+ set transform-set TS_DMVPN
+ set ikev2-profile PERFIL_IKEv2
+!
+interface Tunnel0
+ ip address 172.16.0.2 255.255.255.0
+ no ip redirects
+ ip nhrp network-id 1
+ ip nhrp nhs 172.16.0.1 nbma 10.8.89.250 multicast
+ ip ospf network point-to-multipoint
+ tunnel source GigabitEthernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile PERFIL_DMVPN
+!
+interface GigabitEthernet0/0
+ description Conexion_al_ISP
+ ip address 10.8.89.254 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+!
+interface GigabitEthernet0/1.10
+ description Gateway_VLAN_10
+ encapsulation dot1Q 10
+ ip address 10.8.89.65 255.255.255.224
+!
+interface GigabitEthernet0/1.20
+ description Gateway_VLAN_20
+ encapsulation dot1Q 20
+ ip address 10.8.89.97 255.255.255.224
+!
+interface GigabitEthernet0/1
+ no shutdown
+!
+router ospf 1
+ router-id 2.2.2.2
+ network 10.8.89.64 0.0.0.63 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.8.89.253
+(Extraído de la configuración de SPOKE1_R2)
+
+4.3 Router Sucursal 2 (SPOKE2_R3)
+hostname SPOKE2_R3
+!
+crypto ikev2 proposal PROP_IKEv2
+ encryption aes-cbc-256
+ integrity sha1
+ group 5
+!
+crypto ikev2 policy POL_IKEv2
+ proposal PROP_IKEv2
+!
+crypto ikev2 keyring KEYRING_DMVPN
+ peer HUB
+  address 10.8.89.250
+  pre-shared-key VPN_Secreta123
+!
+crypto ikev2 profile PERFIL_IKEv2
+ match identity remote address 10.8.89.250 255.255.255.255
+ identity local address 10.8.89.246
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KEYRING_DMVPN
+!
+crypto ipsec transform-set TS_DMVPN esp-aes 256 esp-sha-hmac
+ mode transport
+!
+crypto ipsec profile PERFIL_DMVPN
+ set transform-set TS_DMVPN
+ set ikev2-profile PERFIL_IKEv2
+!
+interface Tunnel0
+ ip address 172.16.0.3 255.255.255.0
+ no ip redirects
+ ip nhrp network-id 1
+ ip nhrp nhs 172.16.0.1 nbma 10.8.89.250 multicast
+ ip ospf network point-to-multipoint
+ tunnel source GigabitEthernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile PERFIL_DMVPN
+!
+interface GigabitEthernet0/0
+ description Conexion_al_ISP
+ ip address 10.8.89.246 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+!
+interface GigabitEthernet0/1.10
+ description Gateway_VLAN_10
+ encapsulation dot1Q 10
+ ip address 10.8.89.129 255.255.255.224
+!
+interface GigabitEthernet0/1.20
+ description Gateway_VLAN_20
+ encapsulation dot1Q 20
+ ip address 10.8.89.161 255.255.255.224
+!
+interface GigabitEthernet0/1
+ no shutdown
+!
+router ospf 1
+ router-id 3.3.3.3
+ network 10.8.89.128 0.0.0.63 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.8.89.245
+(Extraído de la configuración de SPOKE2_R3)
+
+4.4 Router ISP (Red de Tránsito)
+hostname ISP
+!
+interface GigabitEthernet0/0
+ description Conexion_hacia_HUB_R1
+ ip address 10.8.89.249 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Conexion_hacia_SPOKE1_R2
+ ip address 10.8.89.253 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Conexion_hacia_SPOKE2_R3
+ ip address 10.8.89.245 255.255.255.252
+ duplex auto
+ speed auto
+ media-type rj45
+ no shutdown
+(Extraído de la configuración del ISP)
